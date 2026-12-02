@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Virtual Fisika — Hukum Hooke &amp; Modulus Young (UTM)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- KaTeX untuk rendering simbol matematika ilmiah yang presisi -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .katex {
+      font-size: 1.02em;
+    }
+    /* Gaya Kolom Input Kuning Mahasiswa */
+    .student-input {
+      background-color: #fef9c3;
+      border: 1.5px solid #eab308;
+      color: #0f172a;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      border-radius: 0.5rem;
+      padding: 0.35rem 0.45rem;
+      width: 100%;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .student-input:focus {
+      outline: none;
+      background-color: #fef08a;
+      border-color: #ca8a04;
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.25);
+    }
+    .student-input.input-correct {
+      background-color: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+    .student-input.input-wrong {
+      background-color: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- Toast Notifikasi -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-300 max-w-sm">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-xs sm:text-sm font-medium">
+      <span id="toastIcon">ℹ️</span>
+      <span id="toastMsg">Notifikasi</span>
+    </div>
+  </div>
+
+  <!-- Header & Pemilih Kelompok 1–6 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3.5 gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">
+              Laboratorium Virtual Fisika Dasar
+            </span>
+            <span class="text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
+              Offline Ready • Simpan sebagai .html
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight mt-0.5">
+            Lab Virtual Fisika — Hukum Hooke &amp; Modulus Young (UTM)
+          </h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Pemilih Kelompok 1–6 -->
+          <div class="flex items-center gap-2 bg-blue-50/80 border border-blue-200 px-3 py-1.5 rounded-xl">
+            <label for="groupSelect" class="text-xs font-bold text-blue-900 whitespace-nowrap">
+              Kelompok Praktikum:
+            </label>
+            <select id="groupSelect" onchange="onGroupChange()" class="bg-white border border-blue-300 text-slate-900 text-xs font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+              <option value="1">Kelompok 1 (Pegas Lunak | Baja Karbon)</option>
+              <option value="2">Kelompok 2 (Pegas Sedang-A | Aluminium 6061)</option>
+              <option value="3">Kelompok 3 (Pegas Sedang-B | Tembaga Murni)</option>
+              <option value="4">Kelompok 4 (Pegas Kaku-A | Kuningan / Brass)</option>
+              <option value="5">Kelompok 5 (Pegas Kaku-B | Baja Tahan Karat)</option>
+              <option value="6">Kelompok 6 (Pegas Ekstra Kaku | Titanium Alloy)</option>
+            </select>
+          </div>
+
+          <!-- Tab Switcher Utama -->
+          <nav class="inline-flex bg-slate-100 p-1 rounded-xl" aria-label="Navigasi Percobaan">
+            <button id="tabHookeBtn" onclick="switchMainTab('hooke')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
+              1. Hukum Hooke (Pegas)
+            </button>
+            <button id="tabYoungBtn" onclick="switchMainTab('young')" class="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+              2. Modulus Young (UTM)
+            </button>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner Identitas Kelompok & Legenda -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-5">
+    <div class="bg-white border border-slate-200/80 rounded-2xl px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-2 text-slate-700">
+        <span id="activeGroupBadge" class="bg-blue-600 text-white font-bold px-2.5 py-1 rounded-lg text-[11px]">KELOMPOK 1</span>
+        <span id="activeGroupSpecText" class="font-medium text-slate-800">
+          Spesimen Aktif: Pegas Lunak &amp; Kawat Baja Karbon (Parameter unik terkunci sebagai kunci evaluasi)
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-slate-600">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-4 h-4 rounded bg-[#fef9c3] border border-[#eab308] inline-block"></span>
+          <span>Input <strong>Kuning</strong> = Diisi Mahasiswa</span>
+        </span>
+        <span class="inline-flex items-center gap-1 text-emerald-700 font-medium">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Tepat
+        </span>
+        <span class="inline-flex items-center gap-1 text-rose-700 font-medium">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Salah
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TAB 1: PERCOBAAN 1 — HUKUM HOOKE (PEGAS)                                -->
+  <!-- ======================================================================= -->
+  <main id="sectionHooke" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-6">
+    
+    <!-- Ringkasan Rumus & Kontrol Beban -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 md:col-span-5 flex flex-col justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Referensi Persamaan Hukum Hooke</span>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+            Baca posisi awal \(x_0\) dan posisi akhir \(x_t\) pada skala mistar (konversikan \(\text{cm} \to \text{m}\)), lalu hitung pertambahan panjang \(\Delta x\), gaya \(F\), dan konstanta pegas \(k\):
+          </p>
+        </div>
+        <div class="mt-2.5 bg-slate-50 border border-slate-100 rounded-xl py-2 px-3 text-center text-slate-900 text-xs sm:text-sm">
+          \[F = m \cdot g, \quad \Delta x = x_t - x_0\ (\text{m}), \quad k = \frac{F}{\Delta x}\ (\text{N/m})\]
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 md:col-span-3 flex flex-col justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Spesimen Pegas Kelompok</span>
+          <div id="hookeSpecimenName" class="text-sm font-bold text-slate-900 mt-1">Pegas Lunak (Kelompok 1)</div>
+          <p class="text-[11px] text-slate-500 mt-1">
+            Nilai konstanta \(k\) disembunyikan. Tentukan melalui pembacaan skala mistar dan perhitungan tabel!
+          </p>
+        </div>
+          <div class="text-[11px] text-slate-600 bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100 mt-2">
+          Percepatan gravitasi: <strong class="font-mono-num text-slate-900">g = 9,8 m/s²</strong> • <span class="font-mono-num">1 cm = 0,01 m</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 md:col-span-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kontrol Beban Bercelah</span>
+          <span id="hookeMassBadge" class="font-mono-num text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-md">0 g (0.000 kg)</span>
+        </div>
+        <input type="range" id="hookeMassSlider" min="0" max="300" step="50" value="0" class="w-full accent-amber-500 cursor-pointer" />
+        <div class="grid grid-cols-6 gap-1">
+          <button onclick="setHookeMass(0)" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-1.5 rounded-lg text-[11px] transition">0 g</button>
+          <button onclick="setHookeMass(50)" class="bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold py-1.5 rounded-lg text-[11px] transition">50 g</button>
+          <button onclick="setHookeMass(100)" class="bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold py-1.5 rounded-lg text-[11px] transition">100 g</button>
+          <button onclick="setHookeMass(150)" class="bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold py-1.5 rounded-lg text-[11px] transition">150 g</button>
+          <button onclick="setHookeMass(200)" class="bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold py-1.5 rounded-lg text-[11px] transition">200 g</button>
+          <button onclick="setHookeMass(250)" class="bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold py-1.5 rounded-lg text-[11px] transition">250 g</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual Pegas & Mistar (Kiri) + Grafik F vs Δx (Kanan) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- Visual Statif, Pegas & Mistar + Kaca Pembesar -->
+      <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200/80 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Visual Alat &amp; Mistar Presisi (Skala cm &amp; mm)</h2>
+            <p class="text-[11px] text-slate-500">Baca posisi jarum penunjuk merah pada mistar (1 garis kecil = 0,1 cm = 1 mm).</p>
+          </div>
+          <button onclick="toggleHookeZoom()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold px-3 py-1.5 rounded-xl text-xs transition flex items-center gap-1.5">
+            <span>🔍</span>
+            <span id="hookeZoomText">Zoom Skala: AKTIF</span>
+          </button>
+        </div>
+
+        <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3 flex justify-center">
+          <canvas id="hookeCanvas" class="w-full max-w-[520px] h-auto block"></canvas>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between text-[11px] text-slate-500 px-1 gap-2">
+          <span>1. Klik <strong>0 g</strong> untuk membaca \(x_0\) (konversikan ke \(\text{m}\)).</span>
+          <span>2. Uji 5 variasi beban (50 g – 250 g) untuk membaca \(x_t\) (\(\text{m}\)).</span>
+        </div>
+      </div>
+
+      <!-- Grafik F (N) vs Δx (m) -->
+      <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200/80 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Grafik Gaya Tarik \(F\) (\(\text{N}\)) terhadap Pertambahan Panjang \(\Delta x\) (\(\text{m}\))</h2>
+          <p class="text-[11px] text-slate-500">Terplot otomatis dari kolom \(\Delta x\) (\(\text{m}\)) dan \(F\) (\(\text{N}\)) yang Anda masukkan pada tabel.</p>
+        </div>
+
+        <div class="bg-slate-50/60 border border-slate-200/70 rounded-2xl p-3">
+          <canvas id="hookeGraphCanvas" class="w-full h-auto block"></canvas>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-slate-600 font-medium">Gradien Regresi Linear (\(k_{\text{grafik}} = \Delta F / \Delta x\)):</span>
+          <strong id="hookeSlopeOut" class="font-mono-num text-slate-800">Menunggu minimal 2 baris data terisi...</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabel Observasi & Perhitungan Hukum Hooke (5 Baris Wajib) -->
+    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Tabel Pengamatan &amp; Perhitungan Hukum Hooke (5 Baris Data)</h2>
+          <p class="text-xs text-slate-500">Isi seluruh kolom kuning dan rata-rata \(k\), lalu klik <strong>Periksa Jawaban</strong> (toleransi ±2,5%).</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="checkHookeAnswers()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-xl text-xs transition shadow-sm">
+            ✓ Periksa Jawaban
+          </button>
+          <button onclick="exportHookeCsv()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold px-3.5 py-2 rounded-xl text-xs transition">
+            Unduh CSV
+          </button>
+          <button onclick="resetHookeTable()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3 py-2 rounded-xl text-xs transition">
+            Reset Tabel
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-xs text-center border-collapse min-w-[780px]">
+          <thead>
+            <tr class="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
+              <th class="py-2.5 px-2 border-r border-slate-200 w-10">No.</th>
+              <th class="py-2.5 px-2 border-r border-slate-200">Massa Beban \(m\)<br><span class="text-[10px] font-normal text-slate-500">(\(\text{g}\) / \(\text{kg}\))</span></th>
+              <th class="py-2.5 px-2 border-r border-slate-200">Posisi Awal \(x_0\) (\(\text{m}\))<br><span class="text-[10px] font-normal text-slate-500">baca saat 0 g</span></th>
+              <th class="py-2.5 px-2 border-r border-slate-200">Posisi Akhir \(x_t\) (\(\text{m}\))<br><span class="text-[10px] font-normal text-slate-500">baca saat berbeban</span></th>
+              <th class="py-2.5 px-2 border-r border-slate-200">Pertambahan \(\Delta x\) (\(\text{m}\))<br><span class="text-[10px] font-normal text-slate-500">\(x_t - x_0\)</span></th>
+              <th class="py-2.5 px-2 border-r border-slate-200">Gaya \(F = m \cdot g\) (\(\text{N}\))<br><span class="text-[10px] font-normal text-slate-500">\(g = 9,8\text{ m/s}^2\)</span></th>
+              <th class="py-2.5 px-2 border-r border-slate-200">Konstanta \(k\) (\(\text{N/m}\))<br><span class="text-[10px] font-normal text-slate-500">\(k = F / \Delta x\)</span></th>
+              <th class="py-2.5 px-2 w-28">Status</th>
+            </tr>
+          </thead>
+          <tbody id="hookeTableBody" class="divide-y divide-slate-200"></tbody>
+          <tfoot>
+            <tr class="bg-slate-50/90 border-t-2 border-slate-300 font-semibold">
+              <td colspan="6" class="py-2.5 px-4 text-right text-slate-800 border-r border-slate-200">
+                Rata-rata Konstanta Pegas \(\bar{k}\) (\(\text{N/m}\)):
+              </td>
+              <td class="py-1.5 px-1.5 border-r border-slate-200">
+                <input type="text" id="h_k_avg" value="" autocomplete="off" class="student-input font-bold" aria-label="Rata-rata konstanta pegas k">
+              </td>
+              <td id="h_avg_status" class="py-2 px-2 text-[11px] font-medium text-slate-400">Wajib diisi</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Panel Hasil Pemeriksaan Hukum Hooke -->
+      <div id="hookeFeedbackBox" class="hidden rounded-xl p-4 border text-xs space-y-1.5"></div>
+    </div>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- TAB 2: PERCOBAAN 2 — MODULUS YOUNG (UNIVERSAL TESTING MACHINE / UTM)    -->
+  <!-- ======================================================================= -->
+  <main id="sectionYoung" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-6">
+    
+    <!-- Ringkasan Rumus, Spesimen Kelompok & Kontrol UTM -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 md:col-span-5 flex flex-col justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Referensi Persamaan Uji Tarik (UTM)</span>
+          <p class="text-xs text-slate-600 mt-1">
+            Konversikan \(d\) (\(\text{mm} \to \text{m}\)), \(L_0\) (\(\text{cm} \to \text{m}\)), dan \(\Delta L\) (\(\text{mm} \to \text{m}\)) sebelum menghitung:
+          </p>
+        </div>
+        <div class="mt-2 bg-slate-50 border border-slate-100 rounded-xl py-2 px-3 text-center text-slate-900 text-xs sm:text-sm">
+          \[A = \frac{\pi d^2}{4}\ (\text{m}^2), \quad \sigma = \frac{F}{A}\ (\text{MPa}), \quad \varepsilon = \frac{\Delta L}{L_0}, \quad E = \frac{\sigma}{\varepsilon}\ (\text{GPa})\]
+        </div>
+      </div>
+
+      <!-- Identitas Spesimen Kelompok Aktif + Input Kuning Luas Penampang A -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 md:col-span-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Spesimen Kelompok Aktif</span>
+          <span id="utmGroupTag" class="text-[10px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md">Kelompok 1</span>
+        </div>
+        <div id="utmSpecimenTitle" class="text-sm font-bold text-slate-900">Kawat Baja Karbon</div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1.5">
+            <span class="block text-[10px] text-slate-500">Diameter Kawat (\(d\))</span>
+            <strong id="utmDiaOut" class="font-mono-num text-slate-900">1.00 mm</strong>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1.5">
+            <span class="block text-[10px] text-slate-500">Panjang Awal (\(L_0\))</span>
+            <strong id="utmL0Out" class="font-mono-num text-slate-900">100.0 cm</strong>
+          </div>
+        </div>
+        <div class="pt-0.5">
+          <label for="y_area_input" class="block text-[11px] font-semibold text-slate-700 mb-1">
+            Hitung Luas Penampang \(A = \frac{\pi d^2}{4}\) (\(\text{m}^2\)):
+          </label>
+          <input type="text" id="y_area_input" value="" autocomplete="off" class="student-input" aria-label="Luas penampang kawat dalam meter persegi">
+        </div>
+      </div>
+
+      <!-- Kontrol Pembebanan UTM -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 md:col-span-3 flex flex-col justify-between space-y-2.5">
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pembebanan Tarik UTM</span>
+            <span id="utmLoadStepBadge" class="font-mono-num text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">0 N</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Pilih 5 tingkat gaya tarik bertahap untuk diuji pada spesimen:</p>
+        </div>
+        <input type="range" id="utmForceSlider" min="0" max="250" step="25" value="0" class="w-full accent-blue-600 cursor-pointer" />
+        <div class="grid grid-cols-3 gap-1">
+          <button onclick="setUtmForce(0)" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-1.5 rounded-lg text-[11px] transition">0 N</button>
+          <button onclick="setUtmForce(50)" class="bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold py-1.5 rounded-lg text-[11px] transition">50 N</button>
+          <button onclick="setUtmForce(100)" class="bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold py-1.5 rounded-lg text-[11px] transition">100 N</button>
+          <button onclick="setUtmForce(150)" class="bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold py-1.5 rounded-lg text-[11px] transition">150 N</button>
+          <button onclick="setUtmForce(200)" class="bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold py-1.5 rounded-lg text-[11px] transition">200 N</button>
+          <button onclick="setUtmForce(250)" class="bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold py-1.5 rounded-lg text-[11px] transition">250 N</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual Mesin UTM & Extensometer (Kiri) + Grafik σ vs ε (Kanan) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- Visual UTM + Load Cell Digital + Skala Extensometer -->
+      <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200/80 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Universal Testing Machine (UTM) &amp; Extensometer</h2>
+            <p class="text-[11px] text-slate-500">Catat gaya \(F\) dari Load Cell dan baca \(\Delta L\) (\(\text{mm}\)) pada skala Extensometer.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleUtmZoom()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold px-2.5 py-1.5 rounded-xl text-[11px] transition">
+              🔍 <span id="utmZoomText">Zoom: AKTIF</span>
+            </button>
+            <div class="bg-slate-900 text-emerald-400 font-mono-num px-3 py-1.5 rounded-xl border border-slate-700 text-right">
+              <span class="block text-[9px] uppercase tracking-wider text-slate-400">LOAD CELL (F)</span>
+              <strong id="utmDigitalForce" class="text-sm sm:text-base font-bold">0.0 N</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3 flex justify-center">
+          <canvas id="utmCanvas" class="w-full max-w-[520px] h-auto block"></canvas>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 px-1">
+          <span>Ketelitian Skala Extensometer: <strong>0,02 mm</strong> (1 garis kecil = 0,02 mm)</span>
+          <span>Konversi: <strong>1 mm = 10⁻³ m</strong></span>
+        </div>
+      </div>
+
+      <!-- Grafik Tegangan σ (MPa) vs Regangan ε -->
+      <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200/80 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Grafik Tegangan \(\sigma\) (\(\text{MPa}\)) terhadap Regangan \(\varepsilon\)</h2>
+          <p class="text-[11px] text-slate-500">Terplot otomatis dari nilai Regangan \(\varepsilon\) dan Tegangan \(\sigma\) (\(\text{MPa}\)) yang Anda hitung di tabel.</p>
+        </div>
+
+        <div class="bg-slate-50/60 border border-slate-200/70 rounded-2xl p-3">
+          <canvas id="utmGraphCanvas" class="w-full h-auto block"></canvas>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-slate-600 font-medium">Gradien Daerah Elastis (\(E_{\text{grafik}} = \Delta\sigma / \Delta\varepsilon\)):</span>
+          <strong id="utmSlopeOut" class="font-mono-num text-slate-800">Menunggu minimal 2 baris data terisi...</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabel Observasi & Perhitungan Modulus Young (5 Baris Wajib) -->
+    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Tabel Pengamatan &amp; Perhitungan Modulus Young (5 Baris Data)</h2>
+          <p class="text-xs text-slate-500">Isi \(A\) (\(\text{m}^2\)), 5 baris data kuning, dan rata-rata \(E\) (\(\text{GPa}\)), lalu klik <strong>Periksa Jawaban</strong> (toleransi ±3%).</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="checkYoungAnswers()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-xl text-xs transition shadow-sm">
+            ✓ Periksa Jawaban
+          </button>
+          <button onclick="exportYoungCsv()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold px-3.5 py-2 rounded-xl text-xs transition">
+            Unduh CSV
+          </button>
+          <button onclick="resetYoungTable()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3 py-2 rounded-xl text-xs transition">
+            Reset Tabel
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-xs text-center border-collapse min-w-[780px]">
+          <thead>
+            <tr class="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
+              <th class="py-2.5 px-2 border-r border-slate-200 w-10">No.</th>
+              <th class="py-2.5 px-2 border-r border-slate-200">Gaya Load Cell \(F\) (\(\text{N}\))<br><span class="text-[10px] font-normal text-slate-500">beban uji UTM</span></th>
+              <th class="py-2.5 px-2 border-r border-slate-200">Pertambahan \(\Delta L\) (\(\text{mm}\))<br><span class="text-[10px] font-normal text-slate-500">baca skala extensometer</span></th>
+              <th class="py-2.5 px-2 border-r border-slate-200">Tegangan \(\sigma\) (\(\text{MPa}\))<br><span class="text-[10px] font-normal text-slate-500">\(\sigma = (F/A) / 10^6\)</span></th>
+              <th class="py-2.5 px-2 border-r border-slate-200">Regangan \(\varepsilon\)<br><span class="text-[10px] font-normal text-slate-500">\(\varepsilon = \Delta L / L_0\)</span></th>
+              <th class="py-2.5 px-2 border-r border-slate-200">Modulus Young \(E\) (\(\text{GPa}\))<br><span class="text-[10px] font-normal text-slate-500">\(E = (\sigma / \varepsilon) / 10^3\)</span></th>
+              <th class="py-2.5 px-2 w-28">Status</th>
+            </tr>
+          </thead>
+          <tbody id="youngTableBody" class="divide-y divide-slate-200"></tbody>
+          <tfoot>
+            <tr class="bg-slate-50/90 border-t-2 border-slate-300 font-semibold">
+              <td colspan="5" class="py-2.5 px-4 text-right text-slate-800 border-r border-slate-200">
+                Rata-rata Modulus Young \(\bar{E}\) (\(\text{GPa}\)):
+              </td>
+              <td class="py-1.5 px-1.5 border-r border-slate-200">
+                <input type="text" id="y_e_avg" value="" autocomplete="off" class="student-input font-bold" aria-label="Rata-rata Modulus Young E dalam GPa">
+              </td>
+              <td id="y_avg_status" class="py-2 px-2 text-[11px] font-medium text-slate-400">Wajib diisi</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Panel Hasil Pemeriksaan Modulus Young -->
+      <div id="youngFeedbackBox" class="hidden rounded-xl p-4 border text-xs space-y-1.5"></div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // DATA PROFIL UNIK UNTUK 6 KELOMPOK PRAKTIKUM
+    // =========================================================================
+    const hookeLoadsGram = [50, 100, 150, 200, 250];
+    const utmLoadsNewton = [50, 100, 150, 200, 250];
+
+    const groupProfiles = {
+      1: {
+        label: "Kelompok 1",
+        spring: { name: "Pegas Lunak", x0_cm: 10.0, k_N_m: 24.5, coils: 14, wireW: 2.2, color: "#2563eb" },
+        utm: { name: "Kawat Baja Karbon", d_mm: 1.00, L0_cm: 100.0, E_GPa: 200.0, color: "#334155", plotColor: "#2563eb" }
+      },
+      2: {
+        label: "Kelompok 2",
+        spring: { name: "Pegas Sedang-A", x0_cm: 12.0, k_N_m: 34.3, coils: 13, wireW: 2.6, color: "#0284c7" },
+        utm: { name: "Kawat Aluminium 6061", d_mm: 1.20, L0_cm: 100.0, E_GPa: 70.0, color: "#64748b", plotColor: "#16a34a" }
+      },
+      3: {
+        label: "Kelompok 3",
+        spring: { name: "Pegas Sedang-B", x0_cm: 11.5, k_N_m: 44.1, coils: 12, wireW: 3.0, color: "#0f172a" },
+        utm: { name: "Kawat Tembaga Murni", d_mm: 1.10, L0_cm: 100.0, E_GPa: 115.0, color: "#b45309", plotColor: "#ea580c" }
+      },
+      4: {
+        label: "Kelompok 4",
+        spring: { name: "Pegas Kaku-A", x0_cm: 14.0, k_N_m: 53.9, coils: 11, wireW: 3.4, color: "#4338ca" },
+        utm: { name: "Kawat Kuningan / Brass", d_mm: 1.15, L0_cm: 120.0, E_GPa: 100.0, color: "#ca8a04", plotColor: "#d97706" }
+      },
+      5: {
+        label: "Kelompok 5",
+        spring: { name: "Pegas Kaku-B", x0_cm: 13.0, k_N_m: 63.7, coils: 10, wireW: 3.8, color: "#334155" },
+        utm: { name: "Kawat Baja Tahan Karat", d_mm: 0.90, L0_cm: 110.0, E_GPa: 193.0, color: "#475569", plotColor: "#7c3aed" }
+      },
+      6: {
+        label: "Kelompok 6",
+        spring: { name: "Pegas Ekstra Kaku", x0_cm: 15.0, k_N_m: 73.5, coils: 9, wireW: 4.2, color: "#1e293b" },
+        utm: { name: "Kawat Titanium Alloy", d_mm: 1.05, L0_cm: 125.0, E_GPa: 110.0, color: "#0f766e", plotColor: "#0d9488" }
+      }
+    };
+
+    const g_acc = 9.8;
+    let currentGroup = 1;
+    let activeTab = "hooke";
+
+    let hookeState = {
+      massGram: 0,
+      zoomEnabled: true,
+      lastCheckScore: null
+    };
+
+    let utmState = {
+      forceN: 0,
+      zoomEnabled: true,
+      lastCheckScore: null
+    };
+
+    // =========================================================================
+    // UTILITAS UMUM, NOTIFIKASI & PERHITUNGAN
+    // =========================================================================
+    function renderMath(el) {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(el || document.body, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\(", right: "\\)", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("toastBox");
+      const icon = document.getElementById("toastIcon");
+      const text = document.getElementById("toastMsg");
+      icon.textContent = type === "success" ? "✅" : type === "error" ? "⚠️" : "ℹ️";
+      text.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 3600);
+    }
+
+    function parseNumInput(raw) {
+      if (raw === null || raw === undefined) return NaN;
+      let cleaned = String(raw).trim().replace(/\s+/g, "");
+      if (cleaned === "") return NaN;
+      if (cleaned.includes(",") && cleaned.includes(".")) {
+        if (cleaned.lastIndexOf(",") > cleaned.lastIndexOf(".")) {
+          cleaned = cleaned.replace(/\./g, "").replace(",", ".");
+        } else {
+          cleaned = cleaned.replace(/,/g, "");
+        }
+      } else if (cleaned.includes(",")) {
+        cleaned = cleaned.replace(",", ".");
+      }
+      return Number(cleaned);
+    }
+
+    function calcOLS(pts) {
+      if (pts.length < 2) return null;
+      const n = pts.length;
+      let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+      pts.forEach(p => {
+        sumX += p.x;
+        sumY += p.y;
+        sumXY += p.x * p.y;
+        sumXX += p.x * p.x;
+      });
+      const denom = n * sumXX - sumX * sumX;
+      if (Math.abs(denom) < 1e-24) return null;
+      const slope = (n * sumXY - sumX * sumY) / denom;
+      const intercept = (sumY - slope * sumX) / n;
+
+      const meanY = sumY / n;
+      let ssTot = 0, ssRes = 0;
+      pts.forEach(p => {
+        const yHat = slope * p.x + intercept;
+        ssTot += Math.pow(p.y - meanY, 2);
+        ssRes += Math.pow(p.y - yHat, 2);
+      });
+      const r2 = ssTot > 0 ? Math.max(0, 1 - ssRes / ssTot) : 1;
+      return { slope, intercept, r2 };
+    }
+
+    function switchMainTab(tab) {
+      activeTab = tab;
+      const sHooke = document.getElementById("sectionHooke");
+      const sYoung = document.getElementById("sectionYoung");
+      const bHooke = document.getElementById("tabHookeBtn");
+      const bYoung = document.getElementById("tabYoungBtn");
+
+      if (tab === "hooke") {
+        sHooke.classList.remove("hidden");
+        sYoung.classList.add("hidden");
+        bHooke.className = "px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition";
+        bYoung.className = "px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition";
+        drawHookeApparatus();
+        drawHookeGraph();
+      } else {
+        sHooke.classList.add("hidden");
+        sYoung.classList.remove("hidden");
+        bYoung.className = "px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition";
+        bHooke.className = "px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition";
+        drawUtmApparatus();
+        drawUtmGraph();
+      }
+      renderMath(document.body);
+    }
+
+    function onGroupChange() {
+      currentGroup = parseInt(document.getElementById("groupSelect").value, 10);
+      const prof = groupProfiles[currentGroup];
+
+      // Update Header Badge & Info
+      document.getElementById("activeGroupBadge").textContent = prof.label.toUpperCase();
+      document.getElementById("activeGroupSpecText").textContent =
+        `Spesimen Aktif: ${prof.spring.name} & ${prof.utm.name} (d = ${prof.utm.d_mm.toFixed(2)} mm, L₀ = ${prof.utm.L0_cm.toFixed(1)} cm)`;
+
+      // Update Info Percobaan 1 (Hooke)
+      document.getElementById("hookeSpecimenName").textContent = `${prof.spring.name} (${prof.label})`;
+      hookeState.massGram = 0;
+      document.getElementById("hookeMassSlider").value = 0;
+      initHookeTable();
+      document.getElementById("hookeFeedbackBox").classList.add("hidden");
+      updateHookeSim();
+      drawHookeGraph();
+
+      // Update Info Percobaan 2 (UTM)
+      document.getElementById("utmGroupTag").textContent = prof.label;
+      document.getElementById("utmSpecimenTitle").textContent = prof.utm.name;
+      document.getElementById("utmDiaOut").textContent = `${prof.utm.d_mm.toFixed(2)} mm`;
+      document.getElementById("utmL0Out").textContent = `${prof.utm.L0_cm.toFixed(1)} cm`;
+      utmState.forceN = 0;
+      document.getElementById("utmForceSlider").value = 0;
+      initYoungTable();
+      document.getElementById("youngFeedbackBox").classList.add("hidden");
+      updateUtmSim();
+      drawUtmGraph();
+
+      showToast(`Beralih ke ${prof.label}: parameter pegas dan spesimen UTM telah diperbarui.`, "info");
+    }
+
+    // =========================================================================
+    // BAGIAN 1: PERCOBAAN 1 — HUKUM HOOKE (PEGAS)
+    // =========================================================================
+    function getHookePhysics() {
+      const sp = groupProfiles[currentGroup].spring;
+      const massKg = hookeState.massGram / 1000;
+      const forceN = massKg * g_acc;
+      const deltaX_m = forceN / sp.k_N_m;
+      const deltaX_cm = deltaX_m * 100;
+      const x_cm = sp.x0_cm + deltaX_cm;
+      return { sp, massKg, forceN, x0_cm: sp.x0_cm, x_cm, deltaX_cm, deltaX_m };
+    }
+
+    function setHookeMass(grams) {
+      hookeState.massGram = Math.max(0, Math.min(300, grams));
+      document.getElementById("hookeMassSlider").value = hookeState.massGram;
+      updateHookeSim();
+    }
+
+    function toggleHookeZoom() {
+      hookeState.zoomEnabled = !hookeState.zoomEnabled;
+      document.getElementById("hookeZoomText").textContent = hookeState.zoomEnabled ? "Zoom Skala: AKTIF" : "Zoom Skala: NONAKTIF";
+      drawHookeApparatus();
+    }
+
+    function updateHookeSim() {
+      const kg = hookeState.massGram / 1000;
+      document.getElementById("hookeMassBadge").textContent = `${hookeState.massGram} g (${kg.toFixed(3)} kg)`;
+      drawHookeApparatus();
+    }
+
+    function drawHookeApparatus() {
+      const canvas = document.getElementById("hookeCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = 520, h = 390;
+      ctx.clearRect(0, 0, w, h);
+
+      const phys = getHookePhysics();
+
+      // 1. Tiang Statif & Dasar
+      ctx.fillStyle = "#334155";
+      ctx.beginPath();
+      ctx.roundRect(18, 365, 250, 12, 4);
+      ctx.fill();
+      ctx.fillRect(38, 18, 10, 347);
+      ctx.beginPath();
+      ctx.roundRect(38, 18, 130, 10, 4);
+      ctx.fill();
+
+      // 2. Mistar Vertikal (0 cm sampai 30 cm)
+      const rulerX = 165;
+      const rulerTopY = 36;
+      const maxRulerCm = 30;
+      const pxPerCm = 10.4; // 30 cm * 10.4 = 312 px
+      const rulerH = maxRulerCm * pxPerCm + 12;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(rulerX, rulerTopY - 6, 56, rulerH, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 9px Inter, sans-serif";
+      ctx.fillText("cm", rulerX + 34, rulerTopY + 4);
+
+      ctx.font = "9.5px JetBrains Mono, monospace";
+      for (let mm = 0; mm <= maxRulerCm * 10; mm++) {
+        const cm = mm / 10;
+        const y = rulerTopY + cm * pxPerCm;
+        ctx.beginPath();
+        ctx.moveTo(rulerX, y);
+        if (mm % 10 === 0) {
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.2;
+          ctx.lineTo(rulerX + 16, y);
+          ctx.stroke();
+          if (cm % 2 === 0) {
+            ctx.fillStyle = "#0f172a";
+            ctx.fillText(`${cm.toFixed(0)}`, rulerX + 20, y + 3);
+          }
+        } else if (mm % 5 === 0) {
+          ctx.strokeStyle = "#475569";
+          ctx.lineWidth = 0.9;
+          ctx.lineTo(rulerX + 11, y);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 0.7;
+          ctx.lineTo(rulerX + 7, y);
+          ctx.stroke();
+        }
+      }
+
+      // 3. Pegas Menggantung
+      const springX = 112;
+      const springTopY = rulerTopY;
+      const pointerY = rulerTopY + phys.x_cm * pxPerCm;
+
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(springX, 28);
+      ctx.lineTo(springX, springTopY + 6);
+      ctx.stroke();
+
+      const coilTop = springTopY + 6;
+      const coilBot = pointerY - 6;
+      const coilLen = coilBot - coilTop;
+      const coils = phys.sp.coils;
+      const stepY = coilLen / coils;
+
+      ctx.strokeStyle = phys.sp.color;
+      ctx.lineWidth = phys.sp.wireW;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(springX, coilTop);
+      for (let i = 0; i < coils; i++) {
+        const yMid1 = coilTop + (i + 0.25) * stepY;
+        const yMid2 = coilTop + (i + 0.75) * stepY;
+        ctx.lineTo(springX - 13, yMid1);
+        ctx.lineTo(springX + 13, yMid2);
+      }
+      ctx.lineTo(springX, coilBot);
+      ctx.lineTo(springX, pointerY);
+      ctx.stroke();
+
+      // Jarum Penunjuk Merah Horizontal
+      ctx.strokeStyle = "#e11d48";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(springX, pointerY);
+      ctx.lineTo(rulerX, pointerY);
+      ctx.stroke();
+
+      ctx.fillStyle = "#e11d48";
+      ctx.beginPath();
+      ctx.moveTo(rulerX + 1, pointerY);
+      ctx.lineTo(rulerX - 6, pointerY - 3.5);
+      ctx.lineTo(rulerX - 6, pointerY + 3.5);
+      ctx.closePath();
+      ctx.fill();
+
+      // 4. Beban Bercelah
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(springX - 2, pointerY, 4, 14);
+      ctx.fillRect(springX - 14, pointerY + 14, 28, 3.5);
+
+      const disks = Math.round(hookeState.massGram / 50);
+      for (let i = 0; i < disks; i++) {
+        const dy = pointerY + 10 - i * 4.2;
+        if (dy > springTopY + 15) {
+          ctx.fillStyle = i % 2 === 0 ? "#d97706" : "#b45309";
+          ctx.beginPath();
+          ctx.roundRect(springX - 16, dy, 32, 3.6, 1.2);
+          ctx.fill();
+        }
+      }
+
+      // Label info spesimen di kiri atas
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 11px Inter, sans-serif";
+      ctx.fillText(phys.sp.name, 54, 44);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "10px JetBrains Mono, monospace";
+      ctx.fillText(`m = ${hookeState.massGram} g`, 54, 58);
+
+      // 5. Kaca Pembesar (Zoom Skala Ketelitian 0,1 cm)
+      if (hookeState.zoomEnabled) {
+        const zoomX = 258;
+        const zoomY = 44;
+        const zoomW = 242;
+        const zoomH = 295;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#3b82f6";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(zoomX, zoomY, zoomW, zoomH, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#eff6ff";
+        ctx.beginPath();
+        ctx.roundRect(zoomX + 1, zoomY + 1, zoomW - 2, 32, [13, 13, 0, 0]);
+        ctx.fill();
+
+        ctx.fillStyle = "#1d4ed8";
+        ctx.font = "700 10.5px Inter, sans-serif";
+        ctx.fillText("🔍 KACA PEMBESAR SKALA (Ketelitian 0,1 cm)", zoomX + 12, zoomY + 20);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(zoomX + 4, zoomY + 35, zoomW - 8, zoomH - 64);
+        ctx.clip();
+
+        const centerZoomY = zoomY + 35 + (zoomH - 64) / 2;
+        const zoomPxPerCm = 54;
+        const currentCm = phys.x_cm;
+
+        const minMm = Math.max(0, Math.floor((currentCm - 2.5) * 10));
+        const maxMm = Math.min(maxRulerCm * 10, Math.ceil((currentCm + 2.5) * 10));
+
+        ctx.font = "600 12px JetBrains Mono, monospace";
+        for (let mm = minMm; mm <= maxMm; mm++) {
+          const cm = mm / 10;
+          const y = centerZoomY + (cm - currentCm) * zoomPxPerCm;
+          ctx.beginPath();
+          ctx.moveTo(zoomX + 75, y);
+          if (mm % 10 === 0) {
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 2;
+            ctx.lineTo(zoomX + 128, y);
+            ctx.stroke();
+            ctx.fillStyle = "#0f172a";
+            ctx.fillText(`${cm.toFixed(1)} cm`, zoomX + 136, y + 4);
+          } else if (mm % 5 === 0) {
+            ctx.strokeStyle = "#334155";
+            ctx.lineWidth = 1.4;
+            ctx.lineTo(zoomX + 114, y);
+            ctx.stroke();
+            ctx.fillStyle = "#64748b";
+            ctx.font = "10.5px JetBrains Mono, monospace";
+            ctx.fillText(`${cm.toFixed(1)}`, zoomX + 122, y + 3.5);
+            ctx.font = "600 12px JetBrains Mono, monospace";
+          } else {
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 1;
+            ctx.lineTo(zoomX + 100, y);
+            ctx.stroke();
+          }
+        }
+
+        // Garis Jarum Penunjuk Merah
+        ctx.strokeStyle = "#e11d48";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(zoomX + 16, centerZoomY);
+        ctx.lineTo(zoomX + 125, centerZoomY);
+        ctx.stroke();
+
+        ctx.fillStyle = "#e11d48";
+        ctx.beginPath();
+        ctx.moveTo(zoomX + 75, centerZoomY);
+        ctx.lineTo(zoomX + 64, centerZoomY - 5);
+        ctx.lineTo(zoomX + 64, centerZoomY + 5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#be123c";
+        ctx.font = "700 10px Inter, sans-serif";
+        ctx.fillText("JARUM", zoomX + 18, centerZoomY - 6);
+
+        ctx.restore();
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "10px Inter, sans-serif";
+        ctx.fillText("1 garis kecil = 0,1 cm | Baca dalam cm", zoomX + 34, zoomY + zoomH - 10);
+      }
+    }
+
+    // Membuat 5 Baris Tabel Hukum Hooke (x0 (m), xt (m), Δx (m), F (N), k (N/m))
+    // Seluruh kolom input kuning benar-benar kosong tanpa nilai default/placeholder angka
+    function initHookeTable() {
+      const tbody = document.getElementById("hookeTableBody");
+      let rowsHtml = "";
+      for (let i = 1; i <= 5; i++) {
+        rowsHtml += `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-2 px-2 border-r border-slate-200 font-semibold text-slate-600">${i}</td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200">
+              <input type="text" id="h_m_${i}" value="" autocomplete="off" oninput="drawHookeGraph()" class="student-input" aria-label="Massa kg baris ${i}">
+            </td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200">
+              <input type="text" id="h_x0_${i}" value="" autocomplete="off" oninput="drawHookeGraph()" class="student-input" aria-label="Posisi awal cm baris ${i}">
+            </td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200">
+              <input type="text" id="h_x_${i}" value="" autocomplete="off" oninput="drawHookeGraph()" class="student-input" aria-label="Posisi akhir cm baris ${i}">
+            </td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200">
+              <input type="text" id="h_dx_${i}" value="" autocomplete="off" oninput="drawHookeGraph()" class="student-input" aria-label="Pertambahan panjang meter baris ${i}">
+            </td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200">
+              <input type="text" id="h_f_${i}" value="" autocomplete="off" oninput="drawHookeGraph()" class="student-input" aria-label="Gaya tarik N baris ${i}">
+            </td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200">
+              <input type="text" id="h_k_${i}" value="" autocomplete="off" oninput="drawHookeGraph()" class="student-input" aria-label="Konstanta pegas N/m baris ${i}">
+            </td>
+            <td id="h_status_${i}" class="py-2 px-2 text-[11px] font-medium text-slate-400">Belum diperiksa</td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = rowsHtml;
+      const avgInput = document.getElementById("h_k_avg");
+      avgInput.value = "";
+      avgInput.classList.remove("input-correct", "input-wrong");
+      const avgStatus = document.getElementById("h_avg_status");
+      avgStatus.textContent = "Wajib diisi";
+      avgStatus.className = "py-2 px-2 text-[11px] font-medium text-slate-400";
+      hookeState.lastCheckScore = null;
+    }
+
+    function drawHookeGraph() {
+      const canvas = document.getElementById("hookeGraphCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = 520, h = 265;
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 56, padR = 20, padT = 18, padB = 38;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      // Sumbu X dan Y
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, h - padB);
+      ctx.lineTo(w - padR, h - padB);
+      ctx.stroke();
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "600 11px Inter, sans-serif";
+      ctx.fillText("Pertambahan Panjang Δx (m)", padL + plotW / 2 - 66, h - 8);
+      ctx.save();
+      ctx.translate(15, padT + plotH / 2 + 34);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText("Gaya Tarik F (N)", 0, 0);
+      ctx.restore();
+
+      const pts = [];
+      for (let i = 1; i <= 5; i++) {
+        const dx = parseNumInput(document.getElementById(`h_dx_${i}`).value);
+        const f = parseNumInput(document.getElementById(`h_f_${i}`).value);
+        if (!isNaN(dx) && !isNaN(f) && dx > 0 && f > 0) {
+          pts.push({ x: dx, y: f });
+        }
+      }
+
+      if (pts.length === 0) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11.5px Inter, sans-serif";
+        ctx.fillText("Isi kolom Δx (m) dan F (N) pada tabel untuk memplot grafik...", padL + 44, padT + plotH / 2);
+        document.getElementById("hookeSlopeOut").textContent = "Menunggu minimal 2 baris data terisi...";
+        return;
+      }
+
+      const maxX = Math.max(...pts.map(p => p.x), 0.05) * 1.18;
+      const maxY = Math.max(...pts.map(p => p.y), 1.5) * 1.18;
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#64748b";
+      ctx.font = "9.5px JetBrains Mono, monospace";
+      for (let i = 0; i <= 4; i++) {
+        const y = h - padB - (i / 4) * plotH;
+        const valY = (i / 4) * maxY;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.fillText(valY.toFixed(2), padL - 36, y + 3);
+
+        const x = padL + (i / 4) * plotW;
+        const valX = (i / 4) * maxX;
+        ctx.fillText(valX.toFixed(3), x - 14, h - padB + 14);
+      }
+
+      pts.forEach(p => {
+        const px = padL + (p.x / maxX) * plotW;
+        const py = h - padB - (p.y / maxY) * plotH;
+        ctx.fillStyle = "#2563eb";
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      const reg = calcOLS(pts);
+      if (reg) {
+        const x1 = 0;
+        const y1 = Math.max(0, reg.intercept);
+        const x2 = maxX * 0.92;
+        const y2 = reg.slope * x2 + reg.intercept;
+
+        const px1 = padL + (x1 / maxX) * plotW;
+        const py1 = Math.min(h - padB, Math.max(padT, h - padB - (y1 / maxY) * plotH));
+        const px2 = padL + (x2 / maxX) * plotW;
+        const py2 = Math.min(h - padB, Math.max(padT, h - padB - (y2 / maxY) * plotH));
+
+        ctx.strokeStyle = "#e11d48";
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(px1, py1);
+        ctx.lineTo(px2, py2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        document.getElementById("hookeSlopeOut").innerHTML =
+          `<span class="text-rose-600 font-bold">k<sub>grafik</sub> = ${reg.slope.toFixed(2)} N/m</span> (R<sup>2</sup> = ${reg.r2.toFixed(4)})`;
+      } else {
+        document.getElementById("hookeSlopeOut").textContent = "Tambahkan 1 baris data lagi untuk menghitung gradien...";
+      }
+    }
+
+    function checkHookeAnswers() {
+      const sp = groupProfiles[currentGroup].spring;
+      const refX0_m = sp.x0_cm / 100;
+      let totalCells = 0;
+      let correctCells = 0;
+      let filledRows = 0;
+      const usedMasses = new Set();
+      const validRowKs = [];
+      const hints = [];
+
+      for (let i = 1; i <= 5; i++) {
+        const ids = [`h_m_${i}`, `h_x0_${i}`, `h_x_${i}`, `h_dx_${i}`, `h_f_${i}`, `h_k_${i}`];
+        const inputs = ids.map(id => document.getElementById(id));
+        const vals = inputs.map(el => parseNumInput(el.value));
+        const statusCell = document.getElementById(`h_status_${i}`);
+
+        inputs.forEach(el => el.classList.remove("input-correct", "input-wrong"));
+
+        if (vals.every(v => isNaN(v))) {
+          statusCell.textContent = "Kosong";
+          statusCell.className = "py-2 px-2 text-[11px] font-medium text-rose-600";
+          totalCells += 6;
+          continue;
+        }
+
+        filledRows++;
+        const [m_in, x0_in, xt_in, dx_in, f_in, k_in] = vals;
+        let rowOk = true;
+
+        // 1. Cek Massa m (kg): 0 < m <= 0.30 kg
+        totalCells++;
+        if (!isNaN(m_in) && m_in > 0 && m_in <= 0.30) {
+          inputs[0].classList.add("input-correct");
+          correctCells++;
+          usedMasses.add(m_in.toFixed(3));
+        } else {
+          inputs[0].classList.add("input-wrong");
+          rowOk = false;
+          if (!isNaN(m_in) && m_in > 0.30) {
+            hints.push(`Baris ${i}: Masukkan massa m dalam satuan kg (misal 50 g = 0.05 kg, bukan ${m_in}).`);
+          }
+        }
+
+        const refM = (!isNaN(m_in) && m_in > 0 && m_in <= 0.30) ? m_in : 0.05;
+        const refF = refM * g_acc;
+        const refDx_m = refF / sp.k_N_m;
+        const refXt_m = refX0_m + refDx_m;
+
+        // 2. Cek Posisi Awal x0 (m): toleransi ±0.0015 m (1.5 mm)
+        totalCells++;
+        if (!isNaN(x0_in) && Math.abs(x0_in - refX0_m) <= 0.0015) {
+          inputs[1].classList.add("input-correct");
+          correctCells++;
+        } else {
+          inputs[1].classList.add("input-wrong");
+          rowOk = false;
+          if (!isNaN(x0_in) && x0_in > 1) {
+            hints.push(`Baris ${i}: Konversikan pembacaan x₀ dari cm ke meter (bagi 100).`);
+          }
+        }
+
+        // 3. Cek Posisi Akhir xt (m): toleransi ±0.0015 m (1.5 mm)
+        totalCells++;
+        if (!isNaN(xt_in) && Math.abs(xt_in - refXt_m) <= 0.0015) {
+          inputs[2].classList.add("input-correct");
+          correctCells++;
+        } else {
+          inputs[2].classList.add("input-wrong");
+          rowOk = false;
+          if (!isNaN(xt_in) && xt_in > 1) {
+            hints.push(`Baris ${i}: Konversikan pembacaan xₜ dari cm ke meter (bagi 100).`);
+          }
+        }
+
+        // 4. Cek Pertambahan Panjang Δx = xt - x0 (m): toleransi ±0.002 m
+        totalCells++;
+        const studentDx = (!isNaN(xt_in) && !isNaN(x0_in)) ? (xt_in - x0_in) : refDx_m;
+        if (!isNaN(dx_in) && dx_in > 0 &&
+            (Math.abs(dx_in - refDx_m) <= 0.002 || Math.abs(dx_in - studentDx) <= 0.0005)) {
+          inputs[3].classList.add("input-correct");
+          correctCells++;
+        } else {
+          inputs[3].classList.add("input-wrong");
+          rowOk = false;
+          if (!isNaN(dx_in) && dx_in >= 0.4) {
+            hints.push(`Baris ${i}: Pastikan Δx dalam satuan meter (m), bukan cm.`);
+          }
+        }
+
+        // 5. Cek Gaya F = m * g (N): toleransi ±2.5%
+        totalCells++;
+        if (!isNaN(f_in) && f_in > 0 && Math.abs(f_in - refF) <= Math.max(0.015, refF * 0.025)) {
+          inputs[4].classList.add("input-correct");
+          correctCells++;
+        } else {
+          inputs[4].classList.add("input-wrong");
+          rowOk = false;
+        }
+
+        // 6. Cek Konstanta Pegas k = F / Δx (N/m): toleransi ±2.5%
+        totalCells++;
+        const studentK = (!isNaN(f_in) && !isNaN(dx_in) && dx_in > 0) ? (f_in / dx_in) : sp.k_N_m;
+        if (!isNaN(k_in) && k_in > 0 &&
+            (Math.abs(k_in - sp.k_N_m) <= sp.k_N_m * 0.025 || Math.abs(k_in - studentK) <= studentK * 0.025)) {
+          inputs[5].classList.add("input-correct");
+          correctCells++;
+          validRowKs.push(k_in);
+        } else {
+          inputs[5].classList.add("input-wrong");
+          rowOk = false;
+          if (!isNaN(k_in) && k_in < 2) {
+            hints.push(`Baris ${i}: Pastikan k dalam N/m (gaya F dalam N dibagi Δx dalam meter).`);
+          }
+        }
+
+        if (rowOk) {
+          statusCell.textContent = "✓ Tepat";
+          statusCell.className = "py-2 px-2 text-[11px] font-bold text-emerald-600";
+        } else {
+          statusCell.textContent = "✕ Koreksi";
+          statusCell.className = "py-2 px-2 text-[11px] font-bold text-rose-600";
+        }
+      }
+
+      // 7. Cek Rata-rata Konstanta Pegas k_avg (N/m)
+      totalCells++;
+      const avgInput = document.getElementById("h_k_avg");
+      const avgStatus = document.getElementById("h_avg_status");
+      avgInput.classList.remove("input-correct", "input-wrong");
+      const kAvgIn = parseNumInput(avgInput.value);
+      const meanStudentK = validRowKs.length > 0
+        ? validRowKs.reduce((a, b) => a + b, 0) / validRowKs.length
+        : sp.k_N_m;
+
+      if (!isNaN(kAvgIn) && kAvgIn > 0 &&
+          (Math.abs(kAvgIn - sp.k_N_m) <= sp.k_N_m * 0.025 || Math.abs(kAvgIn - meanStudentK) <= meanStudentK * 0.02)) {
+        avgInput.classList.add("input-correct");
+        correctCells++;
+        avgStatus.textContent = "✓ Tepat";
+        avgStatus.className = "py-2 px-2 text-[11px] font-bold text-emerald-600";
+      } else {
+        avgInput.classList.add("input-wrong");
+        avgStatus.textContent = "✕ Koreksi";
+        avgStatus.className = "py-2 px-2 text-[11px] font-bold text-rose-600";
+        hints.push(`Hitung rata-rata nilai k dari kelima baris percobaan Anda.`);
+      }
+
+      if (filledRows === 0) {
+        hints.unshift(`Semua kolom input kuning masih kosong. Baca skala mistar untuk 0 g hingga 250 g, lalu isi seluruh tabel.`);
+      } else if (filledRows < 5) {
+        hints.unshift(`Baru ${filledRows} dari 5 baris data yang diisi. Lengkapi seluruh 5 variasi beban.`);
+      } else if (usedMasses.size < 5) {
+        hints.unshift(`Gunakan 5 variasi massa beban yang berbeda agar grafik garis lurus lebih akurat.`);
+      }
+
+      const scorePct = Math.round((correctCells / totalCells) * 100);
+      hookeState.lastCheckScore = `${correctCells}/${totalCells} (${scorePct}%)`;
+
+      const fbBox = document.getElementById("hookeFeedbackBox");
+      fbBox.classList.remove("hidden");
+
+      if (correctCells === totalCells && usedMasses.size >= 5) {
+        fbBox.className = "rounded-xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-900 text-xs space-y-1";
+        fbBox.innerHTML = `<strong>Sempurna! Skor: ${correctCells}/${totalCells} (${scorePct}%)</strong> — Seluruh pembacaan skala mistar dan perhitungan Hukum Hooke untuk <strong>${groupProfiles[currentGroup].label} (${sp.name})</strong> sudah tepat.`;
+        showToast("Semua jawaban Hukum Hooke tepat!", "success");
+      } else {
+        fbBox.className = "rounded-xl p-4 border bg-amber-50 border-amber-200 text-amber-950 text-xs space-y-1.5";
+        const uniqueHints = [...new Set(hints)].slice(0, 3);
+        fbBox.innerHTML = `
+          <div><strong>Hasil Pemeriksaan (${groupProfiles[currentGroup].label}): ${correctCells} dari ${totalCells} sel tepat (${scorePct}%).</strong></div>
+          <ul class="list-disc pl-4 space-y-0.5 text-amber-900">
+            ${uniqueHints.length > 0 ? uniqueHints.map(h => `<li>${h}</li>`).join("") : "<li>Periksa kembali sel berwarna merah dan pastikan seluruh satuan sudah dalam kg, meter (m), Newton (N), dan N/m.</li>"}
+          </ul>
+        `;
+        showToast(`Skor Hukum Hooke: ${scorePct}%. Periksa sel berwarna merah.`, "info");
+      }
+    }
+
+    function resetHookeTable() {
+      initHookeTable();
+      drawHookeGraph();
+      document.getElementById("hookeFeedbackBox").classList.add("hidden");
+      showToast("Tabel Hukum Hooke direset.", "info");
+    }
+
+    function exportHookeCsv() {
+      const prof = groupProfiles[currentGroup];
+      let csv = `Identitas Kelompok,${prof.label}\n`;
+      csv += `Jenis Pegas,${prof.spring.name}\n`;
+      csv += `Status Validasi,${hookeState.lastCheckScore || "Belum diperiksa"}\n\n`;
+      csv += "No,Massa m (kg),Posisi Awal x0 (m),Posisi Akhir xt (m),Pertambahan Panjang Delta x (m),Gaya F (N),Konstanta Pegas k (N/m)\n";
+      for (let i = 1; i <= 5; i++) {
+        const mKg = (hookeLoadsGram[i - 1] / 1000).toFixed(2);
+        const x0 = document.getElementById(`h_x0_${i}`).value || "";
+        const xt = document.getElementById(`h_xt_${i}`).value || "";
+        const dx = document.getElementById(`h_dx_${i}`).value || "";
+        const f = document.getElementById(`h_f_${i}`).value || "";
+        const k = document.getElementById(`h_k_${i}`).value || "";
+        csv += `${i},${mKg},${x0},${xt},${dx},${f},${k}\n`;
+      }
+      csv += `Rata-rata Konstanta Pegas k (N/m),${document.getElementById("h_k_avg").value || ""}\n`;
+      downloadCsvFile(csv, `Hukum_Hooke_${prof.label.replace(/\s+/g, "_")}.csv`);
+    }
+
+    // =========================================================================
+    // BAGIAN 2: PERCOBAAN 2 — MODULUS YOUNG (UNIVERSAL TESTING MACHINE / UTM)
+    // =========================================================================
+    function getUtmPhysics() {
+      const spec = groupProfiles[currentGroup].utm;
+      const d_m = spec.d_mm / 1000;
+      const L0_m = spec.L0_cm / 100;
+      const area_m2 = (Math.PI * d_m * d_m) / 4;
+      const E_Pa = spec.E_GPa * 1e9;
+
+      const stress_Pa = utmState.forceN / area_m2;
+      const stress_MPa = stress_Pa / 1e6;
+      const strain = stress_Pa / E_Pa;
+      const deltaL_m = strain * L0_m;
+      const deltaL_mm = deltaL_m * 1000;
+
+      return { spec, d_m, L0_m, area_m2, E_Pa, stress_Pa, stress_MPa, strain, deltaL_m, deltaL_mm };
+    }
+
+    function setUtmForce(force) {
+      utmState.forceN = Math.max(0, Math.min(250, force));
+      document.getElementById("utmForceSlider").value = utmState.forceN;
+      updateUtmSim();
+    }
+
+    function toggleUtmZoom() {
+      utmState.zoomEnabled = !utmState.zoomEnabled;
+      document.getElementById("utmZoomText").textContent = utmState.zoomEnabled ? "Zoom: AKTIF" : "Zoom: 1×";
+      drawUtmApparatus();
+    }
+
+    function updateUtmSim() {
+      document.getElementById("utmLoadStepBadge").textContent = `${utmState.forceN} N`;
+      document.getElementById("utmDigitalForce").textContent = `${utmState.forceN.toFixed(1)} N`;
+      drawUtmApparatus();
+    }
+
+    function drawUtmApparatus() {
+      const canvas = document.getElementById("utmCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = 520, h = 390;
+      ctx.clearRect(0, 0, w, h);
+
+      const phys = getUtmPhysics();
+
+      // 1. Rangka Mesin Uji Tarik (UTM) di Sisi Kiri
+      const machineX = 22;
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.roundRect(machineX, 342, 224, 34, 6);
+      ctx.fill();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "700 9.5px Inter, sans-serif";
+      ctx.fillText("UNIVERSAL TESTING MACHINE (UTM)", machineX + 24, 363);
+
+      // Kolom Pemandu Vertikal
+      ctx.fillStyle = "#cbd5e1";
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1;
+      ctx.fillRect(machineX + 22, 34, 14, 308);
+      ctx.strokeRect(machineX + 22, 34, 14, 308);
+      ctx.fillRect(machineX + 188, 34, 14, 308);
+      ctx.strokeRect(machineX + 188, 34, 14, 308);
+
+      // Top Crosshead
+      ctx.fillStyle = "#334155";
+      ctx.beginPath();
+      ctx.roundRect(machineX + 12, 22, 200, 22, 5);
+      ctx.fill();
+
+      // Moving Crosshead (Bergerak naik saat menarik spesimen)
+      const visualPullPx = Math.min(phys.deltaL_mm * 7, 32);
+      const movingHeadY = 96 - visualPullPx;
+
+      ctx.fillStyle = "#2563eb";
+      ctx.beginPath();
+      ctx.roundRect(machineX + 14, movingHeadY, 196, 20, 4);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "600 8.5px Inter, sans-serif";
+      ctx.fillText("MOVING CROSSHEAD ▲", machineX + 64, movingHeadY + 13);
+
+      // Load Cell Sensor
+      const centerX = machineX + 112;
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.roundRect(centerX - 18, movingHeadY + 20, 36, 16, 3);
+      ctx.fill();
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 7.5px Inter, sans-serif";
+      ctx.fillText("LOAD CELL", centerX - 16, movingHeadY + 30);
+
+      // Grip Atas & Grip Bawah
+      const gripTopY = movingHeadY + 36;
+      const gripBotY = 316;
+
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.roundRect(centerX - 14, gripTopY, 28, 20, 3);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(centerX - 14, gripBotY, 28, 26, 3);
+      ctx.fill();
+
+      // Spesimen Kawat Logam di Antara Grip
+      const specWidth = Math.max(2.6, phys.spec.d_mm * 3.5);
+      ctx.fillStyle = phys.spec.color;
+      ctx.fillRect(centerX - specWidth / 2, gripTopY + 20, specWidth, gripBotY - (gripTopY + 20));
+
+      // Penjepit Extensometer pada Spesimen
+      const extTopY = gripTopY + 46;
+      const extBotY = gripBotY - 36;
+      ctx.strokeStyle = "#e11d48";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(centerX, extTopY);
+      ctx.lineTo(centerX + 34, extTopY);
+      ctx.lineTo(centerX + 34, extBotY);
+      ctx.lineTo(centerX, extBotY);
+      ctx.stroke();
+
+      ctx.fillStyle = "#be123c";
+      ctx.font = "600 8.5px Inter, sans-serif";
+      ctx.fillText("Extensometer", centerX + 38, (extTopY + extBotY) / 2 + 3);
+
+      // 2. Panel Pembacaan Skala Extensometer (ΔL dalam mm, ketelitian 0.02 mm)
+      const panelX = 264;
+      const panelY = 24;
+      const panelW = 236;
+      const panelH = 348;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = utmState.zoomEnabled ? "#2563eb" : "#cbd5e1";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(panelX, panelY, panelW, panelH, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = utmState.zoomEnabled ? "#eff6ff" : "#f1f5f9";
+      ctx.beginPath();
+      ctx.roundRect(panelX + 1, panelY + 1, panelW - 2, 34, [13, 13, 0, 0]);
+      ctx.fill();
+
+      ctx.fillStyle = utmState.zoomEnabled ? "#1d4ed8" : "#0f172a";
+      ctx.font = "700 10.5px Inter, sans-serif";
+      ctx.fillText(`SKALA EXTENSOMETER ΔL (mm) ${utmState.zoomEnabled ? "[ZOOM]" : ""}`, panelX + 12, panelY + 22);
+
+      // Clipping skala ukur ΔL (0.00 mm sampai 5.00 mm, ketelitian 0.02 mm)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(panelX + 4, panelY + 38, panelW - 8, panelH - 72);
+      ctx.clip();
+
+      const zoomFactor = utmState.zoomEnabled ? 2.4 : 1.0;
+      const pxPerMm = 140 * zoomFactor; // 0.02 mm = 2.8 px (1x) atau 6.72 px (zoom)
+      const needleScreenY = utmState.zoomEnabled
+        ? panelY + 38 + (panelH - 72) * 0.5
+        : panelY + 58 + phys.deltaL_mm * pxPerMm;
+
+      const scaleZeroY = needleScreenY - phys.deltaL_mm * pxPerMm;
+      const maxScaleMm = 6.00;
+
+      ctx.font = "600 10.5px JetBrains Mono, monospace";
+      for (let step = 0; step <= Math.round(maxScaleMm / 0.02); step++) {
+        const valMm = step * 0.02;
+        const y = scaleZeroY + valMm * pxPerMm;
+        if (y < panelY + 25 || y > panelY + panelH - 20) continue;
+
+        ctx.beginPath();
+        ctx.moveTo(panelX + 74, y);
+
+        if (step % 10 === 0) {
+          // Kelipatan 0.20 mm
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.8;
+          ctx.lineTo(panelX + 126, y);
+          ctx.stroke();
+          ctx.fillStyle = "#0f172a";
+          ctx.fillText(`${valMm.toFixed(2)} mm`, panelX + 132, y + 4);
+        } else if (step % 5 === 0) {
+          // Kelipatan 0.10 mm
+          ctx.strokeStyle = "#334155";
+          ctx.lineWidth = 1.3;
+          ctx.lineTo(panelX + 114, y);
+          ctx.stroke();
+          ctx.fillStyle = "#64748b";
+          ctx.font = "9.5px JetBrains Mono, monospace";
+          ctx.fillText(`${valMm.toFixed(2)}`, panelX + 120, y + 3.5);
+          ctx.font = "600 10.5px JetBrains Mono, monospace";
+        } else {
+          // Kelipatan 0.02 mm
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 0.9;
+          ctx.lineTo(panelX + 98, y);
+          ctx.stroke();
+        }
+      }
+
+      // Jarum Indikator Merah pada Skala ΔL
+      ctx.strokeStyle = "#e11d48";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(panelX + 12, needleScreenY);
+      ctx.lineTo(panelX + 122, needleScreenY);
+      ctx.stroke();
+
+      ctx.fillStyle = "#e11d48";
+      ctx.beginPath();
+      ctx.moveTo(panelX + 74, needleScreenY);
+      ctx.lineTo(panelX + 63, needleScreenY - 5);
+      ctx.lineTo(panelX + 63, needleScreenY + 5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#be123c";
+      ctx.font = "700 9.5px Inter, sans-serif";
+      ctx.fillText("JARUM ΔL", panelX + 12, needleScreenY - 6);
+
+      ctx.restore();
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "10px Inter, sans-serif";
+      ctx.fillText("1 garis kecil = 0,02 mm | Baca dalam mm", panelX + 20, panelY + panelH - 12);
+    }
+
+    // Membuat 5 Baris Tabel Modulus Young (F, ΔL mm, σ MPa, ε, E GPa) — sejajar 7 kolom
+    function initYoungTable() {
+      const tbody = document.getElementById("youngTableBody");
+      let rowsHtml = "";
+      for (let i = 1; i <= 5; i++) {
+        rowsHtml += `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-2 px-2 border-r border-slate-200 font-semibold text-slate-600">${i}</td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200">
+              <input type="text" id="y_f_${i}" value="" autocomplete="off" oninput="drawUtmGraph()" class="student-input" aria-label="Gaya load cell baris ${i}">
+            </td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200">
+              <input type="text" id="y_dl_mm_${i}" value="" autocomplete="off" oninput="drawUtmGraph()" class="student-input" aria-label="Pertambahan panjang mm baris ${i}">
+            </td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200">
+              <input type="text" id="y_sig_${i}" value="" autocomplete="off" oninput="drawUtmGraph()" class="student-input" aria-label="Tegangan MPa baris ${i}">
+            </td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200">
+              <input type="text" id="y_eps_${i}" value="" autocomplete="off" oninput="drawUtmGraph()" class="student-input" aria-label="Regangan baris ${i}">
+            </td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200">
+              <input type="text" id="y_e_${i}" value="" autocomplete="off" oninput="drawUtmGraph()" class="student-input" aria-label="Modulus Young GPa baris ${i}">
+            </td>
+            <td id="y_status_${i}" class="py-2 px-2 text-[11px] font-medium text-slate-400">Belum diperiksa</td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = rowsHtml;
+
+      const areaInput = document.getElementById("y_area_input");
+      areaInput.value = "";
+      areaInput.classList.remove("input-correct", "input-wrong");
+
+      const eAvgInput = document.getElementById("y_e_avg");
+      eAvgInput.value = "";
+      eAvgInput.classList.remove("input-correct", "input-wrong");
+
+      const eAvgStatus = document.getElementById("y_avg_status");
+      eAvgStatus.textContent = "Wajib diisi";
+      eAvgStatus.className = "py-2 px-2 text-[11px] font-medium text-slate-400";
+
+      utmState.lastCheckScore = null;
+    }
+
+    function drawUtmGraph() {
+      const canvas = document.getElementById("utmGraphCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = 520, h = 265;
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 62, padR = 20, padT = 18, padB = 38;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      // Sumbu X dan Y
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, h - padB);
+      ctx.lineTo(w - padR, h - padB);
+      ctx.stroke();
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "600 11px Inter, sans-serif";
+      ctx.fillText("Regangan ε (×10⁻³)", padL + plotW / 2 - 48, h - 8);
+      ctx.save();
+      ctx.translate(15, padT + plotH / 2 + 44);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText("Tegangan σ (MPa)", 0, 0);
+      ctx.restore();
+
+      const pts = [];
+      for (let i = 1; i <= 5; i++) {
+        const eps = parseNumInput(document.getElementById(`y_eps_${i}`).value);
+        const sig = parseNumInput(document.getElementById(`y_sig_${i}`).value);
+        if (!isNaN(eps) && !isNaN(sig) && eps > 0 && sig > 0) {
+          pts.push({ x: eps, y: sig });
+        }
+      }
+
+      if (pts.length === 0) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11.5px Inter, sans-serif";
+        ctx.fillText("Isi kolom Regangan ε dan Tegangan σ (MPa) untuk memplot grafik...", padL + 22, padT + plotH / 2);
+        document.getElementById("utmSlopeOut").textContent = "Menunggu minimal 2 baris data terisi...";
+        return;
+      }
+
+      const maxX = Math.max(...pts.map(p => p.x), 0.0008) * 1.18;
+      const maxY = Math.max(...pts.map(p => p.y), 100) * 1.18;
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#64748b";
+      ctx.font = "9px JetBrains Mono, monospace";
+      for (let i = 0; i <= 4; i++) {
+        const y = h - padB - (i / 4) * plotH;
+        const valY = (i / 4) * maxY;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.fillText(valY.toFixed(1), padL - 44, y + 3);
+
+        const x = padL + (i / 4) * plotW;
+        const valX = (i / 4) * maxX * 1e3;
+        ctx.fillText(valX.toFixed(2), x - 12, h - padB + 14);
+      }
+
+      const matColor = groupProfiles[currentGroup].utm.plotColor;
+
+      pts.forEach(p => {
+        const px = padL + (p.x / maxX) * plotW;
+        const py = h - padB - (p.y / maxY) * plotH;
+        ctx.fillStyle = matColor;
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      // Regresi Linear: slope adalah MPa / regangan -> bagi 1000 menjadi GPa
+      const reg = calcOLS(pts);
+      if (reg) {
+        const x1 = 0;
+        const y1 = Math.max(0, reg.intercept);
+        const x2 = maxX * 0.92;
+        const y2 = reg.slope * x2 + reg.intercept;
+
+        const px1 = padL + (x1 / maxX) * plotW;
+        const py1 = Math.min(h - padB, Math.max(padT, h - padB - (y1 / maxY) * plotH));
+        const px2 = padL + (x2 / maxX) * plotW;
+        const py2 = Math.min(h - padB, Math.max(padT, h - padB - (y2 / maxY) * plotH));
+
+        ctx.strokeStyle = "#e11d48";
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(px1, py1);
+        ctx.lineTo(px2, py2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const eGPa = reg.slope / 1000;
+        document.getElementById("utmSlopeOut").innerHTML =
+          `<span class="text-rose-600 font-bold">E<sub>grafik</sub> = ${eGPa.toFixed(2)} GPa</span> (R<sup>2</sup> = ${reg.r2.toFixed(4)})`;
+      } else {
+        document.getElementById("utmSlopeOut").textContent = "Tambahkan 1 baris data lagi untuk menghitung gradien...";
+      }
+    }
+
+    function checkYoungAnswers() {
+      const spec = groupProfiles[currentGroup].utm;
+      const d_m = spec.d_mm / 1000;
+      const L0_m = spec.L0_cm / 100;
+      const expectedArea_m2 = (Math.PI * d_m * d_m) / 4;
+      const expectedE_GPa = spec.E_GPa;
+
+      let totalCells = 0;
+      let correctCells = 0;
+      let filledRows = 0;
+      const usedForces = new Set();
+      const validRowEs = [];
+      const hints = [];
+
+      // 0. Cek Input Luas Penampang A (m²)
+      totalCells++;
+      const areaInput = document.getElementById("y_area_input");
+      areaInput.classList.remove("input-correct", "input-wrong");
+      const areaIn = parseNumInput(areaInput.value);
+      if (!isNaN(areaIn) && areaIn > 0 && Math.abs(areaIn - expectedArea_m2) <= expectedArea_m2 * 0.03) {
+        areaInput.classList.add("input-correct");
+        correctCells++;
+      } else {
+        areaInput.classList.add("input-wrong");
+        hints.push(`Hitung luas penampang A = π·d²/4 dalam satuan m² (konversikan d = ${spec.d_mm.toFixed(2)} mm ke meter terlebih dahulu).`);
+      }
+
+      const activeArea = (!isNaN(areaIn) && areaIn > 0) ? areaIn : expectedArea_m2;
+
+      for (let i = 1; i <= 5; i++) {
+        const ids = [`y_f_${i}`, `y_dl_mm_${i}`, `y_sig_${i}`, `y_eps_${i}`, `y_e_${i}`];
+        const inputs = ids.map(id => document.getElementById(id));
+        const vals = inputs.map(el => parseNumInput(el.value));
+        const statusCell = document.getElementById(`y_status_${i}`);
+
+        inputs.forEach(el => el.classList.remove("input-correct", "input-wrong"));
+
+        if (vals.every(v => isNaN(v))) {
+          statusCell.textContent = "Kosong";
+          statusCell.className = "py-2 px-2 text-[11px] font-medium text-rose-600";
+          totalCells += 5;
+          continue;
+        }
+
+        filledRows++;
+        const [f_in, dl_mm_in, sig_MPa_in, eps_in, e_GPa_in] = vals;
+        let rowOk = true;
+
+        // 1. Cek Gaya Load Cell F (N): 0 < F <= 250 N
+        totalCells++;
+        if (!isNaN(f_in) && f_in > 0 && f_in <= 250) {
+          inputs[0].classList.add("input-correct");
+          correctCells++;
+          usedForces.add(f_in.toFixed(1));
+        } else {
+          inputs[0].classList.add("input-wrong");
+          rowOk = false;
+        }
+
+        const refF = (!isNaN(f_in) && f_in > 0 && f_in <= 250) ? f_in : 50;
+        const refStress_Pa = refF / expectedArea_m2;
+        const refStress_MPa = refStress_Pa / 1e6;
+        const refEps = refStress_Pa / (expectedE_GPa * 1e9);
+        const refDl_m = refEps * L0_m;
+        const refDl_mm = refDl_m * 1000;
+
+        // 2. Cek Bacaan ΔL (mm): toleransi bacaan skala ±0.03 mm
+        totalCells++;
+        if (!isNaN(dl_mm_in) && dl_mm_in > 0 && Math.abs(dl_mm_in - refDl_mm) <= 0.03) {
+          inputs[1].classList.add("input-correct");
+          correctCells++;
+        } else {
+          inputs[1].classList.add("input-wrong");
+          rowOk = false;
+        }
+
+        // 3. Cek Tegangan σ = F / A dalam MPa: toleransi ±3%
+        totalCells++;
+        const studentSig_MPa = (!isNaN(f_in) && activeArea > 0) ? (f_in / activeArea) / 1e6 : refStress_MPa;
+        if (!isNaN(sig_MPa_in) && sig_MPa_in > 0 &&
+            (Math.abs(sig_MPa_in - refStress_MPa) <= Math.max(1.5, refStress_MPa * 0.03) ||
+             Math.abs(sig_MPa_in - studentSig_MPa) <= Math.max(1.5, studentSig_MPa * 0.03))) {
+          inputs[2].classList.add("input-correct");
+          correctCells++;
+        } else {
+          inputs[2].classList.add("input-wrong");
+          rowOk = false;
+          if (!isNaN(sig_MPa_in) && sig_MPa_in > 1e5) {
+            hints.push(`Baris ${i}: Bagi hasil F/A (Pa) dengan 10⁶ agar tegangan σ dalam satuan MPa.`);
+          }
+        }
+
+        // 4. Cek Regangan ε = ΔL / L0: toleransi ±5% (konversi ΔL mm ke m secara internal)
+        totalCells++;
+        const studentDl_m = (!isNaN(dl_mm_in) && dl_mm_in > 0) ? dl_mm_in / 1000 : refDl_m;
+        const studentEps = studentDl_m / L0_m;
+        if (!isNaN(eps_in) && eps_in > 0 &&
+            (Math.abs(eps_in - refEps) <= Math.max(0.00003, refEps * 0.05) ||
+             Math.abs(eps_in - studentEps) <= Math.max(0.00001, studentEps * 0.025))) {
+          inputs[3].classList.add("input-correct");
+          correctCells++;
+        } else {
+          inputs[3].classList.add("input-wrong");
+          rowOk = false;
+          if (!isNaN(eps_in) && eps_in > 0.01) {
+            hints.push(`Baris ${i}: Konversikan ΔL (mm → m) dan L₀ (${spec.L0_cm.toFixed(1)} cm → m) sebelum menghitung ε.`);
+          }
+        }
+
+        // 5. Cek Modulus Young E = σ / ε dalam GPa: toleransi ±4%
+        totalCells++;
+        const studentE_GPa = (!isNaN(sig_MPa_in) && !isNaN(eps_in) && eps_in > 0) ? (sig_MPa_in / eps_in) / 1000 : expectedE_GPa;
+        if (!isNaN(e_GPa_in) && e_GPa_in > 0 &&
+            (Math.abs(e_GPa_in - expectedE_GPa) <= expectedE_GPa * 0.04 ||
+             Math.abs(e_GPa_in - studentE_GPa) <= studentE_GPa * 0.03)) {
+          inputs[4].classList.add("input-correct");
+          correctCells++;
+          validRowEs.push(e_GPa_in);
+        } else {
+          inputs[4].classList.add("input-wrong");
+          rowOk = false;
+          if (!isNaN(e_GPa_in) && e_GPa_in > 5000) {
+            hints.push(`Baris ${i}: Masukkan Modulus Young E dalam satuan GPa (1 GPa = 10³ MPa = 10⁹ Pa).`);
+          }
+        }
+
+        if (rowOk) {
+          statusCell.textContent = "✓ Tepat";
+          statusCell.className = "py-2 px-2 text-[11px] font-bold text-emerald-600";
+        } else {
+          statusCell.textContent = "✕ Koreksi";
+          statusCell.className = "py-2 px-2 text-[11px] font-bold text-rose-600";
+        }
+      }
+
+      // 7. Cek Rata-rata Modulus Young E_avg (GPa)
+      totalCells++;
+      const eAvgInput = document.getElementById("y_e_avg");
+      const eAvgStatus = document.getElementById("y_avg_status");
+      eAvgInput.classList.remove("input-correct", "input-wrong");
+      const eAvgIn = parseNumInput(eAvgInput.value);
+      const meanStudentE = validRowEs.length > 0
+        ? validRowEs.reduce((a, b) => a + b, 0) / validRowEs.length
+        : expectedE_GPa;
+
+      if (!isNaN(eAvgIn) && eAvgIn > 0 &&
+          (Math.abs(eAvgIn - expectedE_GPa) <= expectedE_GPa * 0.035 || Math.abs(eAvgIn - meanStudentE) <= meanStudentE * 0.025)) {
+        eAvgInput.classList.add("input-correct");
+        correctCells++;
+        eAvgStatus.textContent = "✓ Tepat";
+        eAvgStatus.className = "py-2 px-2 text-[11px] font-bold text-emerald-600";
+      } else {
+        eAvgInput.classList.add("input-wrong");
+        eAvgStatus.textContent = "✕ Koreksi";
+        eAvgStatus.className = "py-2 px-2 text-[11px] font-bold text-rose-600";
+        hints.push(`Hitung rata-rata Modulus Young E dari kelima baris percobaan Anda.`);
+      }
+
+      if (filledRows === 0) {
+        hints.unshift(`Semua kolom input kuning masih kosong. Hitung luas penampang A (m²), atur beban UTM 50 N – 250 N, baca skala extensometer, lalu isi seluruh tabel.`);
+      } else if (filledRows < 5) {
+        hints.unshift(`Baru ${filledRows} dari 5 baris data yang diisi. Lengkapi seluruh 5 tingkat gaya tarik (50 N – 250 N).`);
+      } else if (usedForces.size < 5) {
+        hints.unshift(`Gunakan 5 nilai gaya tarik F yang berbeda pada setiap baris untuk membentuk grafik garis lurus.`);
+      }
+
+      const scorePct = Math.round((correctCells / totalCells) * 100);
+      utmState.lastCheckScore = `${correctCells}/${totalCells} (${scorePct}%)`;
+
+      const fbBox = document.getElementById("youngFeedbackBox");
+      fbBox.classList.remove("hidden");
+
+      if (correctCells === totalCells && usedForces.size >= 5) {
+        fbBox.className = "rounded-xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-900 text-xs space-y-1";
+        fbBox.innerHTML = `<strong>Sempurna! Skor: ${correctCells}/${totalCells} (${scorePct}%)</strong> — Seluruh perhitungan luas penampang, pembacaan extensometer UTM, dan Modulus Young untuk <strong>${groupProfiles[currentGroup].label} (${spec.name})</strong> sudah tepat.`;
+        showToast("Semua jawaban Modulus Young tepat!", "success");
+      } else {
+        fbBox.className = "rounded-xl p-4 border bg-amber-50 border-amber-200 text-amber-950 text-xs space-y-1.5";
+        const uniqueHints = [...new Set(hints)].slice(0, 3);
+        fbBox.innerHTML = `
+          <div><strong>Hasil Pemeriksaan (${groupProfiles[currentGroup].label}): ${correctCells} dari ${totalCells} sel tepat (${scorePct}%).</strong></div>
+          <ul class="list-disc pl-4 space-y-0.5 text-amber-900">
+            ${uniqueHints.length > 0 ? uniqueHints.map(h => `<li>${h}</li>`).join("") : "<li>Periksa kembali sel berwarna merah dan pastikan konversi satuan ke m, m², MPa, dan GPa sudah tepat.</li>"}
+          </ul>
+        `;
+        showToast(`Skor Modulus Young: ${scorePct}%. Periksa sel berwarna merah.`, "info");
+      }
+    }
+
+    function resetYoungTable() {
+      initYoungTable();
+      drawUtmGraph();
+      document.getElementById("youngFeedbackBox").classList.add("hidden");
+      showToast("Tabel Modulus Young direset.", "info");
+    }
+
+    function exportYoungCsv() {
+      const prof = groupProfiles[currentGroup];
+      let csv = `Identitas Kelompok,${prof.label}\n`;
+      csv += `Spesimen Uji Tarik,${prof.utm.name},Diameter d (mm),${prof.utm.d_mm},Panjang Awal L0 (cm),${prof.utm.L0_cm}\n`;
+      csv += `Luas Penampang A Input Mahasiswa (m2),${document.getElementById("y_area_input").value || ""}\n`;
+      csv += `Status Validasi,${utmState.lastCheckScore || "Belum diperiksa"}\n\n`;
+      csv += "No,Gaya Load Cell F (N),Pertambahan Delta L (mm),Tegangan Sigma (MPa),Regangan Epsilon,Modulus Young E (GPa)\n";
+      for (let i = 1; i <= 5; i++) {
+        const fVal = utmLoadsNewton[i - 1].toFixed(1);
+        const dlMm = document.getElementById(`y_dl_mm_${i}`).value || "";
+        const sig = document.getElementById(`y_sig_${i}`).value || "";
+        const eps = document.getElementById(`y_eps_${i}`).value || "";
+        const e = document.getElementById(`y_e_${i}`).value || "";
+        csv += `${i},${fVal},${dlMm},${sig},${eps},${e}\n`;
+      }
+      csv += `Rata-rata Modulus Young E (GPa),${document.getElementById("y_e_avg").value || ""}\n`;
+      downloadCsvFile(csv, `Modulus_Young_UTM_${prof.label.replace(/\s+/g, "_")}.csv`);
+    }
+
+    // =========================================================================
+    // UTILITAS UNDUH CSV & RESPONSIVE CANVAS
+    // =========================================================================
+    function downloadCsvFile(csvContent, filename) {
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast(`File ${filename} berhasil diunduh.`, "success");
+    }
+
+    function setupAllCanvases() {
+      const dpr = window.devicePixelRatio || 1;
+
+      const c1 = document.getElementById("hookeCanvas");
+      c1.width = 520 * dpr; c1.height = 390 * dpr;
+      c1.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const c2 = document.getElementById("hookeGraphCanvas");
+      c2.width = 520 * dpr; c2.height = 265 * dpr;
+      c2.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const c3 = document.getElementById("utmCanvas");
+      c3.width = 520 * dpr; c3.height = 390 * dpr;
+      c3.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const c4 = document.getElementById("utmGraphCanvas");
+      c4.width = 520 * dpr; c4.height = 265 * dpr;
+      c4.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    document.getElementById("hookeMassSlider").addEventListener("input", (e) => {
+      hookeState.massGram = parseInt(e.target.value, 10);
+      updateHookeSim();
+    });
+
+    document.getElementById("utmForceSlider").addEventListener("input", (e) => {
+      utmState.forceN = parseInt(e.target.value, 10);
+      updateUtmSim();
+    });
+
+    window.addEventListener("resize", () => {
+      setupAllCanvases();
+      drawHookeApparatus();
+      drawHookeGraph();
+      drawUtmApparatus();
+      drawUtmGraph();
+    });
+
+    window.onload = function () {
+      setupAllCanvases();
+      initHookeTable();
+      initYoungTable();
+      updateHookeSim();
+      drawHookeGraph();
+      updateUtmSim();
+      drawUtmGraph();
+      renderMath(document.body);
+    };
+  </script>
+</body>
+</html>
